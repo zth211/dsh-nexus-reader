@@ -1,9 +1,23 @@
 {
   "name": "@local/dsh-nexus-reader",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "通过 Nexus Mods 官方 API 读取 mod 信息，支持文件列表与可选预览图；API Key 使用 Windows DPAPI 加密保存。",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "nexusmods",
+    "mods"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zth211/dsh-nexus-reader.git"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.1-rc.2"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

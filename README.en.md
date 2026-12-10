@@ -104,7 +104,7 @@ The **Preview** switch in the plugin settings controls preview output; it is off
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.2.1`
+- Version: `1.3.0`
 - Main files:
   - `index.js`: host-side tool, API key storage, and Nexus API calls
   - `client.js`: plugin settings page and the `nexus_mod` tool view

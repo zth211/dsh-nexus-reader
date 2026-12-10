@@ -104,7 +104,7 @@ API Key 使用 Windows DPAPI（当前用户范围）加密后保存在 DSH 主�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.2.1`
+- 版本：`1.3.0`
 - 主要文件：
   - `index.js`：Host 端工具、API Key 存储和 Nexus API 调用
   - `client.js`：插件设置页和 `nexus_mod` 工具视图
