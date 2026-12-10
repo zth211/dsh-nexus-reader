@@ -6,6 +6,10 @@ A local DSH plugin that reads Nexus Mods mod pages through the official API, byp
 
 > This is a local DSH plugin and is not affiliated with Nexus Mods.
 
+## AI disclosure
+
+The code, documentation, and tests in this project were produced with AI assistance under maintainer direction. All content was reviewed and edited by a human. AI is used only as a development aid; it does not participate in runtime data collection, uploads, or account operations.
+
 ## Features
 
 - Accepts a full mod URL, or a game domain plus a numeric Mod ID
@@ -96,10 +100,6 @@ The **Preview** switch in the plugin settings controls preview output; it is off
 - The official API exposes only one main image per mod, with no gallery endpoint
 - Encrypted storage depends on Windows DPAPI; if the environment does not support it, the plugin refuses to save the key instead of falling back to plaintext
 - Removed, hidden, or unpublished mods return an unavailable status
-
-## AI disclosure
-
-The code, documentation, and tests in this project were produced with AI assistance under maintainer direction. All content was reviewed and edited by a human. AI is used only as a development aid; it does not participate in runtime data collection, uploads, or account operations.
 
 ## Development
 
