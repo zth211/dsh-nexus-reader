@@ -56,6 +56,23 @@ window.__ModuleLoader__.load({
       color: '#fff',
     };
 
+    const noticeStyle = {
+      display: 'grid',
+      gap: '2px',
+      padding: '8px 10px',
+      borderRadius: '8px',
+      border: '1px solid var(--dsw-alias-accent, #5B8DEF)',
+      background: 'color-mix(in srgb, var(--dsw-alias-accent, #5B8DEF) 12%, transparent)',
+      fontSize: '12px',
+      lineHeight: 1.5,
+    };
+
+    function RestartNotice() {
+      return h('div', { style: noticeStyle, role: 'note' },
+        '⚠ 首次安装后需重启 DSH，API Key 和预览图开关才会生效。',
+      );
+    }
+
     function PreviewToggleForm() {
       const [enabled, setEnabled] = React.useState(false);
       const [busy, setBusy] = React.useState(false);
@@ -211,6 +228,7 @@ window.__ModuleLoader__.load({
       }
 
       return h('div', { style: { display: 'grid', gap: '12px', padding: '4px 0', maxWidth: '560px' } },
+        h(RestartNotice),
         h('div', { style: { fontSize: '13px', fontWeight: 600 } }, 'Nexus Mods API Key'),
         h('div', { style: { fontSize: '12px', opacity: 0.75 } }, '在下方输入个人 API Key。保存时会使用系统安全存储加密，只保存密文；保存后不再显示原文。'),
         h('div', { style: { fontSize: '12px' } }, `状态：${statusText}${status.encryptionAvailable ? '' : '（当前环境不支持系统加密存储）'}`),

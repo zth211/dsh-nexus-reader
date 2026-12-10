@@ -6,6 +6,8 @@
 
 > **只能查询，不能下载。** 本插件只读取 mod 的公开信息，不会下载 mod 文件，也不能替代 Nexus Mods 客户端或 Vortex 等管理工具。
 >
+> **首次安装后必须重启 DSH。** 只刷新页面不够，API Key 和「预览图」开关要等重启后才生效。
+>
 > 本项目是本地 DSH 插件，不隶属于 Nexus Mods。
 
 ## AI 声明
@@ -20,13 +22,18 @@
 
 ## 安装
 
+**首次安装**
+
 1. 在 DSH 的 **Plugins** 页面安装或启用本插件。
-2. 安装或更新后刷新 DSH 页面；必要时重启 DSH。
+2. **重启 DSH。** 不重启的话，API Key 填了不生效，「预览图」开关也点不动。
+3. 重启后按下方「配置 API Key」填写密钥。
+
+**更新插件**：更新后同样重启一次，新版本代码才会加载。
 
 ## 配置 API Key
 
 1. 打开 <https://www.nexusmods.com/settings/api-keys> 生成个人 API Key。
-2. 在插件详情页的配置区域输入 Key，点击 **加密保存**。
+2. 在插件详情页的配置区域输入 Key，点击 **加密保存**（首次安装需先重启 DSH）。
 3. 保存后只显示指纹，不显示原文。
 
 API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主目录的插件数据文件中，只存密文；不会写入配置文件、工作区或日志，也不会返回给模型。
@@ -84,7 +91,7 @@ API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.3.0`
+- 版本：`1.3.2`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ```powershell

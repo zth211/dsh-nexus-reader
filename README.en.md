@@ -6,6 +6,8 @@ Queries Nexus Mods mod pages through the official API, bypassing the website's C
 
 > **Read-only.** The plugin only reads public mod information. It does not download mod files and is not a replacement for the Nexus Mods client or mod managers such as Vortex.
 >
+> **Restart DSH after the first install.** Refreshing the page is not enough: the API key and the **Preview** switch only work after a restart.
+>
 > This is a local DSH plugin and is not affiliated with Nexus Mods.
 
 ## AI disclosure
@@ -20,13 +22,18 @@ The code, documentation, and tests in this project were produced with AI assista
 
 ## Installation
 
+**First install**
+
 1. Install or enable the plugin from the DSH **Plugins** page.
-2. Refresh the DSH page after installing or updating; restart DSH if necessary.
+2. **Restart DSH.** Without the restart the API key does not take effect and the **Preview** switch cannot be toggled.
+3. After the restart, configure the key as described below.
+
+**Updating the plugin**: restart once more so the new code is loaded.
 
 ## Configure the API key
 
 1. Generate a personal API key at <https://www.nexusmods.com/settings/api-keys>.
-2. Enter the key in the plugin's configuration section and click **Save encrypted**.
+2. Enter the key in the plugin's configuration section and click **Save encrypted** (on a first install, restart DSH first).
 3. After saving, only a fingerprint is shown; the original key is never displayed.
 
 The API key is encrypted with Windows DPAPI (current-user scope) and stored in a plugin data file under the DSH home directory. Only the ciphertext is kept; the key is never written to configuration files, the workspace, or logs, and is never returned to the model.
@@ -84,7 +91,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.3.0`
+- Version: `1.3.2`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ```powershell
