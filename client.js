@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-nexus-reader',
+  id: 'dsh-nexus-reader',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -239,11 +239,11 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
           name: 'plugins.bundle.config',
-          key: '@local/dsh-nexus-reader',
+          key: 'dsh-nexus-reader',
         }, NexusKeyForm));
         ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
           name: 'plugins.row.config',
-          key: '@local/dsh-nexus-reader#nexus-reader',
+          key: 'dsh-nexus-reader#nexus-reader',
         }, NexusKeyForm));
         ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
           name: 'tool.call.toolview',

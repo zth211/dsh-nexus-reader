@@ -133,8 +133,8 @@ async function describeStore(ctx) {
     const registry = ctx.get('clientModules')
     if (registry !== undefined) {
       clientRegistry = true
-      clientModule = registry.graph?.()?.entries?.find?.(entry => entry.id === '@local/dsh-nexus-reader') ?? null
-      clientPath = registry.clientPath?.('@local/dsh-nexus-reader') ?? ''
+      clientModule = registry.graph?.()?.entries?.find?.(entry => entry.id === 'dsh-nexus-reader') ?? null
+      clientPath = registry.clientPath?.('dsh-nexus-reader') ?? ''
     }
   } catch {
     // The client module registry is optional in non-Web compositions.
