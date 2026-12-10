@@ -1,0 +1,3 @@
+- insert:
+    - id: nexus-reader
+      name: '@local/dsh-nexus-reader'

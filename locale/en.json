@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Nexus Mods reader",
+    "description": "Read Nexus Mods mod pages through the official API with your own personal API key. Enter the key in this plugin's configuration page: it is encrypted with the operating system's secure storage and never saved or displayed in plain text. The plugin ships no account or key data."
+  }
+}
