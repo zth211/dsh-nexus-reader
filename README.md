@@ -1,25 +1,110 @@
 # Nexus Mods 读取器
 
-通过 Nexus Mods 官方 API 读取 mod 页面，绕过网页端的 Cloudflare 安全验证。插件本身不包含任何账号、密钥或个人信息。
+通过 Nexus Mods 官方 API 读取 mod 页面，绕过网页端的 Cloudflare 验证，让 DSH 中的 AI 助手直接查询 mod 名称、版本、作者、描述、文件列表和官方预览图。
 
-## 填写 API Key
+> 本项目是本地 DSH 插件，不隶属于 Nexus Mods。
 
-1. 安装或更新插件后，刷新一次 DSH Web 页面。
-2. 打开 DSH 左侧的 **Plugins** 页面。
-3. 在 **Installed plugins** 中找到 **Nexus Mods 读取器**，打开它的详情页。
-4. 在配置区域输入你的 Nexus Mods 个人 API Key，点击 **加密保存**。
+## 功能
 
-API Key 使用 Windows DPAPI（当前用户范围）加密后保存在 DSH 主目录的插件数据文件中，只保存密文。保存后页面只显示指纹，不显示原文；插件不会把 Key 写入 `cordis.patch.yml`、工作区文件或任何日志。
+- 支持完整 mod 链接，或游戏域名 + Mod ID
+- 返回名称、版本、作者、上传者、分类、状态、点赞数、创建/更新时间、摘要、完整 BBCode 描述
+- 可选返回文件列表（文件名、版本、分类、大小、上传时间）
+- 可选附加官方主图预览
+- 自动把 mod 主页链接放在返回内容开头
+- 描述较少或缺少安装说明时，提示评论区可能有安装/使用教程
+- 支持常见游戏简称映射，例如 `ff7re` → `finalfantasy7remake`
+- API Key 使用 Windows DPAPI 加密保存，插件不会向模型返回 Key
 
-个人 API Key 可在 Nexus Mods 登录后打开账户设置的 API 页面免费生成。
+## 环境要求
 
-## 工具
+- DSH（DeepSeek Harness）
+- Windows（API Key 加密依赖 Windows DPAPI）
+- Nexus Mods 账号及个人 API Key
 
-`nexus_mod`：当用户要求搜索/查询 N 网（Nexus Mods）上某游戏的 mod、给出 Nexus Mods 链接、或说「mod 标号/编号」时使用。传入完整 mod 链接（格式 `https://www.nexusmods.com/<game>/mods/<modId>`），或 `game` 加 `modId`（`game: <游戏域名>, modId: <数字>`；FF7RE / FF7 Remake / 最终幻想7重制版 → `finalfantasy7remake`）。返回名称、版本、作者、上传者、分类、状态、点赞数、创建/更新时间、摘要、完整 BBCode 描述；`includeFiles=true` 时还返回文件列表。每次返回都会把 mod 主页链接放在开头，并提示评论区可能有安装/使用教程（尤其是描述较少或缺少安装说明时）。预览图由插件设置页的「预览图」开关控制：默认关闭，开启后只附加一张官方主图（`picture_url`）。结果同时给出本地 Markdown 引用，工具说明要求最终回复原样引用，使图片出现在回答正文中。单次调用可用 `includePreview=false` 跳过。插件不会向模型返回 API Key。
+## 安装
+
+1. 通过 DSH 的 **Plugins** 页面安装或启用本插件；本地开发时也可以把本目录链接到当前 profile。
+2. 安装或更新后刷新一次 DSH Web 页面。
+3. 打开 **Plugins → Installed plugins → Nexus Mods 读取器**。
+
+## 配置 API Key
+
+1. 登录 Nexus Mods，在账户设置中生成个人 API Key。
+2. 在插件详情页的配置区域输入 Key，点击 **加密保存**。
+3. 保存后只显示指纹，不显示原文。
+
+API Key 使用 Windows DPAPI（当前用户范围）加密后保存在 DSH 主目录的插件数据文件中，只保存密文；不会写入 `cordis.patch.yml`、工作区文件或任何日志，也不会返回给模型。
+
+## 使用
+
+工具名：`nexus_mod`
+
+完整链接：
+
+```json
+{ "url": "https://www.nexusmods.com/finalfantasy7remake/mods/259" }
+```
+
+游戏域名 + Mod ID：
+
+```json
+{ "game": "finalfantasy7remake", "modId": 259, "includeFiles": true }
+```
+
+| 参数 | 说明 |
+|---|---|
+| `url` | 完整 mod 页面链接，格式为 `https://www.nexusmods.com/<game>/mods/<modId>` |
+| `game` | Nexus 游戏域名，例如 `finalfantasy7remake`、`finalfantasy7rebirth`、`skyrimspecialedition` |
+| `modId` | 数字 Mod ID，即 URL 中 `/mods/` 后面的数字 |
+| `includeFiles` | 是否返回文件列表，默认 `false` |
+| `includeDescription` | 是否返回完整 BBCode 描述，默认 `true` |
+| `includePreview` | 是否允许附加预览图，默认 `true`；实际是否输出还取决于插件设置 |
+
+常见游戏简称会自动映射，例如：
+
+- `ff7re` / `ff7 remake` / `最终幻想7重制版` → `finalfantasy7remake`
+- `ff7 rebirth` → `finalfantasy7rebirth`
+- `skyrim se` → `skyrimspecialedition`
+
+## 预览图
+
+预览图由插件设置页的 **「预览图」** 开关控制，默认关闭。
+
+- 开启后只附加一张官方主图（`picture_url`）
+- Nexus 官方 API 没有 mod 图集接口，因此无法输出多张预览图
+- 预览图会增加模型上下文和网络流量
+- 单次调用可用 `includePreview=false` 跳过预览
+- 工具结果同时包含本地 Markdown 引用，便于在最终回复中直接展示图片
+
+## 安全与隐私
+
+- 插件本身不包含任何账号、密钥或个人信息
+- API Key 只保存为 DPAPI 密文，页面和模型都看不到原文
+- 插件不会把 Key 写入配置文件、工作区或日志
+- 预览图仅从 Nexus 官方图片地址下载
 
 ## 限制
 
-- 需要 Nexus Mods 账号及个人 API Key；API 有速率限制，连续大量请求会返回 HTTP 429。
-- 只读取公开的 mod 元数据与文件列表，不下载 mod 文件（预览图除外），不访问评论区或图片画廊。
-- 官方 API 只提供一张 mod 主图（`picture_url`），没有 mod 图集接口；预览图固定为这一张。
-- 加密存储依赖 Windows DPAPI；如果运行环境不支持，插件会拒绝保存 Key，而不是退回明文保存。
+- 需要 Nexus Mods 账号及个人 API Key；API 有速率限制，连续大量请求会返回 HTTP 429
+- 只读取公开的 mod 元数据、文件列表和官方主图，不下载 mod 文件，不访问评论区或图片画廊
+- 官方 API 只提供一张 mod 主图，没有图集接口
+- 加密存储依赖 Windows DPAPI；如果运行环境不支持，插件会拒绝保存 Key，而不是退回明文保存
+- 已删除、隐藏或未发布的 mod 会返回不可用状态
+
+## 开发
+
+- 仓库：<https://github.com/zth211/dsh-nexus-reader>
+- 版本：`1.2.1`
+- 主要文件：
+  - `index.js`：Host 端工具、API Key 存储和 Nexus API 调用
+  - `client.js`：插件设置页和 `nexus_mod` 工具视图
+  - `cordis.patch.yml`：DSH 插件入口
+  - `locale/`：插件页面文案
+
+修改后同步：
+
+```powershell
+git add .
+git commit -m "描述本次修改"
+git push
+```
