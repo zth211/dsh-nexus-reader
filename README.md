@@ -101,6 +101,10 @@ API Key 使用 Windows DPAPI（当前用户范围）加密后保存在 DSH 主�
 - 加密存储依赖 Windows DPAPI；如果运行环境不支持，插件会拒绝保存 Key，而不是退回明文保存
 - 已删除、隐藏或未发布的 mod 会返回不可用状态
 
+## 许可
+
+本项目采用 [MIT 许可证](LICENSE)。
+
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>

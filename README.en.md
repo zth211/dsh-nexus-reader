@@ -101,6 +101,10 @@ The **Preview** switch in the plugin settings controls preview output; it is off
 - Encrypted storage depends on Windows DPAPI; if the environment does not support it, the plugin refuses to save the key instead of falling back to plaintext
 - Removed, hidden, or unpublished mods return an unavailable status
 
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
