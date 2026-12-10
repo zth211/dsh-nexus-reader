@@ -1,5 +1,7 @@
 # Nexus Mods 读取器
 
+中文 | [English](README.en.md)
+
 通过 Nexus Mods 官方 API 读取 mod 页面，绕过网页端的 Cloudflare 验证，让 DSH 中的 AI 助手直接查询 mod 名称、版本、作者、描述、文件列表和官方预览图。
 
 > 本项目是本地 DSH 插件，不隶属于 Nexus Mods。
@@ -21,11 +23,15 @@
 - Windows（API Key 加密依赖 Windows DPAPI）
 - Nexus Mods 账号及个人 API Key
 
+## 兼容性
+
+本项目面向当前 DSH 的 Web / Desktop profile，通过标准 Cordis bundle 和客户端 slot 工作。不同 DSH 版本之间可能存在接口差异；如果插件无法加载，先确认 DSH 与插件版本是否匹配。
+
 ## 安装
 
-1. 通过 DSH 的 **Plugins** 页面安装或启用本插件；本地开发时也可以把本目录链接到当前 profile。
-2. 安装或更新后刷新一次 DSH Web 页面。
-3. 打开 **Plugins → Installed plugins → Nexus Mods 读取器**。
+1. 通过 DSH 的 **Plugins** 页面安装或启用本插件。
+2. 本地开发时，也可以把本目录链接到当前 profile 的 `node_modules`，并在 `dsh.profile.bundles` 中加入对应的包名。
+3. 安装或更新后刷新一次 DSH Web 页面；必要时重启 DSH。
 
 ## 配置 API Key
 
@@ -42,13 +48,13 @@ API Key 使用 Windows DPAPI（当前用户范围）加密后保存在 DSH 主�
 完整链接：
 
 ```json
-{ "url": "https://www.nexusmods.com/finalfantasy7remake/mods/259" }
+{ "url": "https://www.nexusmods.com/<game>/mods/<modId>" }
 ```
 
 游戏域名 + Mod ID：
 
 ```json
-{ "game": "finalfantasy7remake", "modId": 259, "includeFiles": true }
+{ "game": "<game-domain>", "modId": 123, "includeFiles": true }
 ```
 
 | 参数 | 说明 |
@@ -90,6 +96,10 @@ API Key 使用 Windows DPAPI（当前用户范围）加密后保存在 DSH 主�
 - 官方 API 只提供一张 mod 主图，没有图集接口
 - 加密存储依赖 Windows DPAPI；如果运行环境不支持，插件会拒绝保存 Key，而不是退回明文保存
 - 已删除、隐藏或未发布的 mod 会返回不可用状态
+
+## AI 声明
+
+本项目的代码、文档和测试在维护者指导下借助 AI 辅助完成；所有内容均经人工审阅和修改。AI 仅用于开发辅助，不参与插件运行时的数据收集、上传或账号操作。
 
 ## 开发
 

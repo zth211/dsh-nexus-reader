@@ -3,7 +3,7 @@
   "version": "1.2.1",
   "private": true,
   "type": "module",
-  "description": "Read Nexus Mods mod pages through the official API with a personal API key entered in the plugin page and stored encrypted.",
+  "description": "通过 Nexus Mods 官方 API 读取 mod 信息，支持文件列表与可选预览图；API Key 使用 Windows DPAPI 加密保存。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -16,6 +16,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
+    "README.en.md",
     "icon.svg"
   ],
   "dsh": {
