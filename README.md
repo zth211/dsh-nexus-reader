@@ -1,4 +1,4 @@
-# Nexus Mods 读取器 v1.3.3
+# Nexus Mods 读取器 v1.3.4
 
 中文 | [English](README.en.md)
 
@@ -33,7 +33,7 @@
 **方式二：npm**
 
 ```powershell
-npm install dsh-nexus-reader
+npm i dsh-nexus-reader
 ```
 
 **方式三：让 AI 助手自动安装**
@@ -109,7 +109,7 @@ API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.3.3`
+- 版本：`1.3.4`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ```powershell

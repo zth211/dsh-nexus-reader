@@ -1,4 +1,4 @@
-# Nexus Mods Reader v1.3.3
+# Nexus Mods Reader v1.3.4
 
 [中文](README.md) | English
 
@@ -33,7 +33,7 @@ Search for `dsh-nexus-reader` on the DSH **Plugins** page, then install or enabl
 **Option 2: npm**
 
 ```powershell
-npm install dsh-nexus-reader
+npm i dsh-nexus-reader
 ```
 
 **Option 3: let an AI assistant install it**
@@ -109,7 +109,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.3.3`
+- Version: `1.3.4`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ```powershell
