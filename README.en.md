@@ -1,4 +1,4 @@
-# Nexus Mods Reader v1.3.4
+# Nexus Mods Reader v1.4.1
 
 [中文](README.md) | English
 
@@ -17,8 +17,8 @@ The code, documentation, and tests in this project were produced with AI assista
 ## Requirements
 
 - DSH (DeepSeek Harness)
-- Windows (the API key store depends on Windows DPAPI)
 - A Nexus Mods account and a personal API key
+- Runs on Windows, macOS, and Linux; encryption options are described under **Configure the API key**
 
 ## Installation
 
@@ -54,7 +54,18 @@ The assistant clones the repository, installs it, and reminds you to restart.
 2. Enter the key in the plugin's configuration section and click **Save encrypted** (on a first install, restart DSH first).
 3. After saving, only a fingerprint is shown; the original key is never displayed.
 
-The API key is encrypted with Windows DPAPI (current-user scope) and stored in a plugin data file under the DSH home directory. Only the ciphertext is kept; the key is never written to configuration files, the workspace, or logs, and is never returned to the model.
+The API key is encrypted and stored in a plugin data file under the DSH home directory. Only the ciphertext is kept; the key is never written to configuration files, the workspace, or logs, and is never returned to the model.
+
+Encryption:
+
+| Platform | Default cipher | Notes |
+|---|---|---|
+| Windows | Windows DPAPI (current user) | OS-managed key |
+| macOS / Linux | None | No OS cipher; enable **Force simple encryption** to save the key |
+
+**About "Force simple encryption"**: off by default. When on, the plugin ignores the OS strong cipher and always encrypts with AES-256-GCM using a local key file. On systems without a strong cipher, such as macOS and Linux, the switch must be on before the key can be saved.
+
+The simple cipher keeps the key and ciphertext on the same machine: it protects the data file if it is copied away on its own, but not against anyone who can read your user directory.
 
 ## Usage
 
@@ -86,21 +97,37 @@ Common abbreviations are normalized automatically, e.g. `ff7re` → `finalfantas
 - Optionally attaches the official main image, controlled by the **Preview** switch in the settings and off by default
 - Puts the mod page link at the beginning of every result
 - Suggests checking the comments section when the description is short or lacks installation instructions
-- Stores the API key with Windows DPAPI and never returns it to the model
+- Stores the API key with a configurable cipher backend and never returns it to the model
 
 ## Limitations
 
 - **Read-only: it does not download mod files**, and does not read comments or image galleries
 - The official API exposes only one main image per mod, with no gallery endpoint
 - The API is rate-limited and returns HTTP 429 under heavy use
-- Encrypted storage depends on Windows DPAPI; if unsupported, the plugin refuses to save the key instead of falling back to plaintext
+- Encrypted storage prefers the OS strong cipher; systems without one (such as macOS and Linux) require **Force simple encryption** to be enabled before the key can be saved
 - Removed, hidden, or unpublished mods return an unavailable status
 
 ## Security and privacy
 
 - The plugin itself contains no account, key, or personal information
-- The API key is stored only as DPAPI ciphertext; neither the page nor the model sees the plaintext
+- The API key is stored only as ciphertext; neither the page nor the model sees the plaintext
 - Preview images are downloaded only from official Nexus image URLs
+
+## Data location and uninstall cleanup
+
+The plugin writes to exactly one place and never scatters files elsewhere:
+
+```text
+<DSH home>/.dsh-nexus-reader/
+├── credential.json   # API key ciphertext (removed when you clear the key)
+├── local.key         # local key for the simple cipher (removed when you clear the key)
+└── settings.json     # preview and force-simple-encryption switches
+```
+
+- **Clearing the API key**: the **Clear key** button removes both `credential.json` and `local.key`, leaving nothing behind
+- **Uninstalling**: DSH removes the plugin code directory, but the data directory above is kept (this is normal for DSH plugins, since an uninstalled plugin cannot delete its own data). Delete `.dsh-nexus-reader` manually if you want a full cleanup
+
+The plugin never writes to your workspace, project directories, or any other system location.
 
 ## License
 
@@ -109,7 +136,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.3.4`
+- Version: `1.4.1`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ```powershell

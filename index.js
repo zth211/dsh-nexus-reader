@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -45,10 +45,12 @@ async function writeStore(payload) {
 }
 
 async function clearStore() {
-  try {
-    await unlink(storageFile())
-  } catch (error) {
-    if (error?.code !== 'ENOENT') throw error
+  for (const file of [storageFile(), localKeyFile()]) {
+    try {
+      await unlink(file)
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error
+    }
   }
 }
 
@@ -60,9 +62,12 @@ async function readSettings() {
   try {
     const text = await readFile(settingsFile(), 'utf8')
     const data = JSON.parse(text)
-    return { previewEnabled: data?.previewEnabled === true }
+    return {
+      previewEnabled: data?.previewEnabled === true,
+      forceSimpleEncryption: data?.forceSimpleEncryption === true,
+    }
   } catch (error) {
-    if (error?.code === 'ENOENT') return { previewEnabled: false }
+    if (error?.code === 'ENOENT') return { previewEnabled: false, forceSimpleEncryption: false }
     throw error
   }
 }
@@ -71,9 +76,37 @@ async function writeSettings(next) {
   const file = settingsFile()
   await mkdir(dirname(file), { recursive: true, mode: 0o700 })
   const temp = `${file}.${process.pid}.tmp`
-  await writeFile(temp, JSON.stringify({ version: 2, previewEnabled: next.previewEnabled }), { mode: 0o600 })
+  const payload = {
+    version: 3,
+    previewEnabled: next.previewEnabled === true,
+    forceSimpleEncryption: next.forceSimpleEncryption === true,
+  }
+  await writeFile(temp, JSON.stringify(payload), { mode: 0o600 })
   await rename(temp, file)
 }
+
+function localKeyFile() {
+  return join(dirname(storageFile()), 'local.key')
+}
+
+function runCommand(file, args, input) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(file, args, {
+      windowsHide: true,
+      maxBuffer: 1024 * 1024,
+      timeout: 15000,
+    }, (error, stdout, stderr) => {
+      if (error) {
+        reject(new Error(String(stderr ?? '').trim() || error.message))
+        return
+      }
+      resolve(stdout.trim())
+    })
+    child.stdin.end(input ?? '', 'utf8')
+  })
+}
+
+const POWERSHELL_ARGS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command']
 
 const PROTECT_SCRIPT = `
 Add-Type -AssemblyName System.Security
@@ -93,35 +126,117 @@ $plain = [Security.Cryptography.ProtectedData]::Unprotect($bytes, $null, [Securi
 [Text.Encoding]::UTF8.GetString($plain)
 `
 
-function runPowerShell(script, input) {
-  return new Promise((resolve, reject) => {
-    const child = execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
-      windowsHide: true,
-      maxBuffer: 1024 * 1024,
-    }, (error, stdout, stderr) => {
-      if (error) {
-        reject(new Error(`Windows DPAPI 调用失败: ${stderr.trim() || error.message}`))
-        return
-      }
-      resolve(stdout.trim())
-    })
-    child.stdin.end(input, 'utf8')
-  })
+async function readLocalKey() {
+  try {
+    const raw = await readFile(localKeyFile())
+    if (raw.length !== 32) throw new Error('本机密钥文件长度异常，请删除后重新保存 API Key')
+    return raw
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error
+    const key = randomBytes(32)
+    const file = localKeyFile()
+    await mkdir(dirname(file), { recursive: true, mode: 0o700 })
+    const temp = `${file}.${process.pid}.tmp`
+    await writeFile(temp, key, { mode: 0o600 })
+    await rename(temp, file)
+    return key
+  }
 }
 
-let encryptionSupport
+function aesGcmEncrypt(key, text) {
+  const iv = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', key, iv)
+  const body = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()])
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64')
+}
 
-async function canEncrypt() {
-  if (process.platform !== 'win32') return false
-  if (encryptionSupport !== undefined) return encryptionSupport
-  try {
-    const protectedText = await runPowerShell(PROTECT_SCRIPT, 'dsh-nexus-reader-probe')
-    const plain = await runPowerShell(UNPROTECT_SCRIPT, protectedText)
-    encryptionSupport = plain === 'dsh-nexus-reader-probe'
-  } catch {
-    encryptionSupport = false
+function aesGcmDecrypt(key, payload) {
+  const raw = Buffer.from(payload, 'base64')
+  if (raw.length < 29) throw new Error('密文长度异常，无法解密')
+  const decipher = createDecipheriv('aes-256-gcm', key, raw.subarray(0, 12))
+  decipher.setAuthTag(raw.subarray(12, 28))
+  return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8')
+}
+
+const BACKENDS = {
+  'windows-dpapi': {
+    label: 'Windows DPAPI（当前用户）',
+    strong: true,
+    simple: false,
+    platform: 'win32',
+    async probe() {
+      try {
+        const sealed = await runCommand('powershell.exe', [...POWERSHELL_ARGS, PROTECT_SCRIPT], 'dsh-nexus-reader-probe')
+        const opened = await runCommand('powershell.exe', [...POWERSHELL_ARGS, UNPROTECT_SCRIPT], sealed)
+        return opened === 'dsh-nexus-reader-probe'
+      } catch {
+        return false
+      }
+    },
+    encrypt(text) {
+      return runCommand('powershell.exe', [...POWERSHELL_ARGS, PROTECT_SCRIPT], text)
+    },
+    decrypt(payload) {
+      return runCommand('powershell.exe', [...POWERSHELL_ARGS, UNPROTECT_SCRIPT], payload)
+    },
+  },
+  'aes-gcm-local-key': {
+    label: 'AES-256-GCM（本机密钥文件）',
+    strong: false,
+    simple: true,
+    platform: '*',
+    async probe() {
+      return true
+    },
+    async encrypt(text) {
+      return aesGcmEncrypt(await readLocalKey(), text)
+    },
+    async decrypt(payload) {
+      return aesGcmDecrypt(await readLocalKey(), payload)
+    },
+  },
+}
+
+const BACKEND_ORDER = ['windows-dpapi', 'aes-gcm-local-key']
+
+const probeCache = new Map()
+
+async function backendAvailable(id) {
+  const backend = BACKENDS[id]
+  if (backend === undefined) return false
+  if (probeCache.has(id)) return probeCache.get(id)
+  let ok = false
+  if (backend.platform === '*' || backend.platform === process.platform) {
+    try {
+      ok = await backend.probe()
+    } catch {
+      ok = false
+    }
   }
-  return encryptionSupport
+  probeCache.set(id, ok)
+  return ok
+}
+
+async function availableBackends() {
+  const list = []
+  for (const id of BACKEND_ORDER) {
+    if (await backendAvailable(id)) {
+      const backend = BACKENDS[id]
+      list.push({ id, label: backend.label, strong: backend.strong, simple: backend.simple })
+    }
+  }
+  return list
+}
+
+async function chooseBackend(settings) {
+  if (settings.forceSimpleEncryption === true) {
+    return (await backendAvailable('aes-gcm-local-key')) ? 'aes-gcm-local-key' : undefined
+  }
+  for (const id of BACKEND_ORDER) {
+    if (BACKENDS[id].simple) continue
+    if (await backendAvailable(id)) return id
+  }
+  return undefined
 }
 
 async function describeStore(ctx) {
@@ -139,11 +254,18 @@ async function describeStore(ctx) {
   } catch {
     // The client module registry is optional in non-Web compositions.
   }
+  const settings = await readSettings()
+  const chosen = await chooseBackend(settings)
+  const storedFormat = data === undefined ? '' : (asString(data.format) || 'windows-dpapi')
   return {
     configured: data !== undefined,
     fingerprint: data?.fingerprint ?? '',
-    encryptionAvailable: await canEncrypt(),
-    encryptionMethod: 'windows-dpapi',
+    encryptionAvailable: chosen !== undefined,
+    encryptionMethod: storedFormat,
+    encryptionLabel: storedFormat === '' ? '' : (BACKENDS[storedFormat]?.label ?? storedFormat),
+    nextEncryptionMethod: chosen ?? '',
+    forceSimpleEncryption: settings.forceSimpleEncryption === true,
+    availableBackends: await availableBackends(),
     clientRegistry,
     clientModule,
     clientPath,
@@ -151,16 +273,20 @@ async function describeStore(ctx) {
 }
 
 async function encryptKey(key) {
-  if (!(await canEncrypt())) {
-    throw new Error('系统加密存储不可用，无法保存 API Key（需要 Windows 用户级 DPAPI）')
+  const settings = await readSettings()
+  const backendId = await chooseBackend(settings)
+  if (backendId === undefined) {
+    throw new Error('当前环境没有可用的加密方式，无法保存 API Key。请开启「强制简单加密」后重试。')
   }
-  const ciphertext = await runPowerShell(PROTECT_SCRIPT, key)
+  const backend = BACKENDS[backendId]
+  const ciphertext = await backend.encrypt(key)
   await writeStore({
     version: 1,
-    format: 'windows-dpapi',
+    format: backendId,
     ciphertext,
     fingerprint: fingerprintOf(key),
   })
+  return backendId
 }
 
 async function decryptKey() {
@@ -168,10 +294,15 @@ async function decryptKey() {
   if (data === undefined) {
     throw new Error('Nexus API Key 尚未配置。请在 Plugins → Nexus Mods reader 的配置页填写并加密保存。')
   }
-  if (!(await canEncrypt())) {
-    throw new Error('系统加密存储不可用，无法读取已保存的 Nexus API Key')
+  const format = asString(data.format) || 'windows-dpapi'
+  const backend = BACKENDS[format]
+  if (backend === undefined) {
+    throw new Error(`无法读取已保存的 API Key：不认识的加密格式「${format}」。请重新填写并保存一次。`)
   }
-  return runPowerShell(UNPROTECT_SCRIPT, data.ciphertext)
+  if (!(await backendAvailable(format))) {
+    throw new Error(`无法读取已保存的 API Key：当前环境不支持「${backend.label}」。请重新填写并保存一次。`)
+  }
+  return backend.decrypt(data.ciphertext)
 }
 
 function asString(value) {
@@ -602,13 +733,27 @@ export async function apply(ctx) {
           return
         }
         const body = await readBody(req)
-        const previewEnabled = body?.previewEnabled
-        if (typeof previewEnabled !== 'boolean') {
-          sendJson(res, 400, { error: 'previewEnabled must be a boolean' })
-          return
+        const current = await readSettings()
+        const next = {
+          previewEnabled: current.previewEnabled,
+          forceSimpleEncryption: current.forceSimpleEncryption,
         }
-        await writeSettings({ previewEnabled })
-        sendJson(res, 200, { previewEnabled })
+        if (body?.previewEnabled !== undefined) {
+          if (typeof body.previewEnabled !== 'boolean') {
+            sendJson(res, 400, { error: 'previewEnabled must be a boolean' })
+            return
+          }
+          next.previewEnabled = body.previewEnabled
+        }
+        if (body?.forceSimpleEncryption !== undefined) {
+          if (typeof body.forceSimpleEncryption !== 'boolean') {
+            sendJson(res, 400, { error: 'forceSimpleEncryption must be a boolean' })
+            return
+          }
+          next.forceSimpleEncryption = body.forceSimpleEncryption
+        }
+        await writeSettings(next)
+        sendJson(res, 200, next)
       } catch (error) {
         sendJson(res, 500, { error: String(error?.message ?? error) })
       }

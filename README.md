@@ -1,4 +1,4 @@
-# Nexus Mods 读取器 v1.3.4
+# Nexus Mods 读取器 v1.4.1
 
 中文 | [English](README.en.md)
 
@@ -17,8 +17,8 @@
 ## 环境要求
 
 - DSH（DeepSeek Harness）
-- Windows（API Key 加密依赖 Windows DPAPI）
 - Nexus Mods 账号及个人 API Key
+- Windows / macOS / Linux 均可运行；加密方式见下方「配置 API Key」
 
 ## 安装
 
@@ -54,7 +54,18 @@ npm i dsh-nexus-reader
 2. 在插件详情页的配置区域输入 Key，点击 **加密保存**（首次安装需先重启 DSH）。
 3. 保存后只显示指纹，不显示原文。
 
-API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主目录的插件数据文件中，只存密文；不会写入配置文件、工作区或日志，也不会返回给模型。
+API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文；不会写入配置文件、工作区或日志，也不会返回给模型。
+
+加密方式：
+
+| 平台 | 默认加密 | 说明 |
+|---|---|---|
+| Windows | Windows DPAPI（当前用户） | 系统级加密，密钥由 Windows 托管 |
+| macOS / Linux | 无 | 没有系统强加密，需手动开启「强制简单加密」才能保存 Key |
+
+**关于「强制简单加密」**：默认关闭。开启后不使用系统强加密，一律用本机密钥文件做 AES-256-GCM 加密。macOS / Linux 这类没有强加密的系统，必须开启这个开关才能保存 Key。
+
+简单加密的边界：密钥和密文在同一台机器上，能防止数据文件被单独拷走后泄露，但挡不住能读取你用户目录的人。
 
 ## 使用
 
@@ -86,21 +97,37 @@ API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主�
 - 可选附加官方主图预览，由设置页的 **「预览图」** 开关控制，默认关闭
 - 自动把 mod 主页链接放在返回内容开头
 - 描述较少或缺少安装说明时，提示评论区可能有安装/使用教程
-- API Key 使用 Windows DPAPI 加密保存，不会返回给模型
+- API Key 加密保存，支持多种加密后端，不会返回给模型
 
 ## 限制
 
 - **只能查询，不能下载 mod 文件**，也不访问评论区或图片画廊
 - 官方 API 只提供一张 mod 主图，没有图集接口
 - API 有速率限制，连续大量请求会返回 HTTP 429
-- 加密存储依赖 Windows DPAPI；环境不支持时会拒绝保存 Key，而不是退回明文
+- 加密存储优先使用系统强加密；没有强加密的系统（如 macOS / Linux）需要手动开启「强制简单加密」才能保存 Key
 - 已删除、隐藏或未发布的 mod 会返回不可用状态
 
 ## 安全与隐私
 
 - 插件本身不包含任何账号、密钥或个人信息
-- API Key 只保存为 DPAPI 密文，页面和模型都看不到原文
+- API Key 只保存为密文，页面和模型都看不到原文
 - 预览图仅从 Nexus 官方图片地址下载
+
+## 数据位置与卸载清理
+
+插件只在一个位置写数据，不会散落到其他地方：
+
+```text
+<DSH 主目录>/.dsh-nexus-reader/
+├── credential.json   # API Key 密文（清除 Key 时自动删除）
+├── local.key         # 简单加密用的本机密钥（清除 Key 时自动删除）
+└── settings.json     # 预览图、强制简单加密等开关
+```
+
+- **清除 API Key**：点配置页的「清除 Key」，`credential.json` 和 `local.key` 会一起删掉，不留残渣
+- **卸载插件**：DSH 会删掉插件代码目录，但上面的数据目录会保留（这是 DSH 插件的通用行为，插件卸载后无法自己删数据）。需要彻底清理时，手动删除 `.dsh-nexus-reader` 目录即可
+
+插件不会往工作区、项目目录或系统其他位置写任何文件。
 
 ## 许可
 
@@ -109,7 +136,7 @@ API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.3.4`
+- 版本：`1.4.1`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ```powershell

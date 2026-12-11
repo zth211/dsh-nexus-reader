@@ -73,6 +73,60 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function EncryptionForm({ status, onRefresh }) {
+      const [busy, setBusy] = React.useState(false);
+      const [message, setMessage] = React.useState('');
+      const [failed, setFailed] = React.useState(false);
+
+      async function save(value) {
+        if (busy) return;
+        setBusy(true);
+        setMessage('');
+        setFailed(false);
+        try {
+          const next = await api('/api/nexus-reader/settings', { method: 'POST', body: JSON.stringify({ forceSimpleEncryption: value }) });
+          setMessage(value ? '已开启强制简单加密。之后保存的 Key 都用本机密钥加密。' : '已关闭强制简单加密，只使用系统强加密。');
+          if (typeof onRefresh === 'function') await onRefresh();
+          void next;
+        } catch (error) {
+          setMessage(String(error?.message ?? error));
+          setFailed(true);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      const backends = Array.isArray(status.backends) ? status.backends : [];
+      const strong = backends.filter(b => b.strong);
+      const simple = backends.filter(b => b.simple);
+
+      return h('div', { style: { display: 'grid', gap: '8px', padding: '10px 0 0', borderTop: '1px solid var(--dsw-alias-border, #c8c8c8)', marginTop: '4px' } },
+        h('div', { style: { fontSize: '13px', fontWeight: 600 } }, '加密方式'),
+        h('div', { style: { fontSize: '12px', opacity: 0.75 } },
+          status.loading ? '正在检测…' : (status.encryptionLabel === '' ? '尚未保存 Key' : `当前：${status.encryptionLabel}`)),
+        h('div', { style: { fontSize: '11px', opacity: 0.6 } },
+          strong.length > 0 ? `可用强加密：${strong.map(b => b.label).join('、')}` : '当前系统没有可用的强加密，需开启下方开关'),
+        h('label', { style: { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '13px', marginTop: '4px' } },
+          h('input', {
+            type: 'checkbox',
+            checked: status.forceSimpleEncryption === true,
+            disabled: busy || status.loading,
+            onChange: event => save(event.target.checked),
+            'aria-label': '强制简单加密',
+            style: { marginTop: '3px' },
+          }),
+          h('span', null,
+            h('div', null, '强制简单加密'),
+            h('div', { style: { fontSize: '11px', opacity: 0.7, lineHeight: 1.5 } },
+              '开启后不使用系统强加密，一律用本机密钥文件做 AES-256-GCM 加密。没有强加密的系统（如 macOS / Linux）必须开启才能保存 Key。密钥与密文在同一台机器上，能防文件被单独拷走，但挡不住能读你用户目录的人。'),
+          ),
+        ),
+        simple.length === 0 ? null : h('div', { style: { fontSize: '11px', opacity: 0.6 } },
+          `简单加密：${simple.map(b => b.label).join('、')}`),
+        message === '' ? null : h('div', { style: { fontSize: '12px', color: failed ? '#d33' : 'inherit', opacity: failed ? 1 : 0.8 } }, message),
+      );
+    }
+
     function PreviewToggleForm() {
       const [enabled, setEnabled] = React.useState(false);
       const [busy, setBusy] = React.useState(false);
@@ -169,7 +223,7 @@ window.__ModuleLoader__.load({
     }
 
     function NexusKeyForm() {
-      const [status, setStatus] = React.useState({ loading: true, configured: false, fingerprint: '', encryptionAvailable: false });
+      const [status, setStatus] = React.useState({ loading: true, configured: false, fingerprint: '', encryptionAvailable: false, encryptionLabel: '', forceSimpleEncryption: false, backends: [] });
       const [draft, setDraft] = React.useState('');
       const [busy, setBusy] = React.useState(false);
       const [message, setMessage] = React.useState('');
@@ -178,9 +232,17 @@ window.__ModuleLoader__.load({
       const refresh = React.useCallback(async () => {
         try {
           const next = await api('/api/nexus-reader/status');
-          setStatus({ loading: false, configured: next.configured === true, fingerprint: next.fingerprint || '', encryptionAvailable: next.encryptionAvailable === true });
+          setStatus({
+            loading: false,
+            configured: next.configured === true,
+            fingerprint: next.fingerprint || '',
+            encryptionAvailable: next.encryptionAvailable === true,
+            encryptionLabel: next.encryptionLabel || '',
+            forceSimpleEncryption: next.forceSimpleEncryption === true,
+            backends: Array.isArray(next.availableBackends) ? next.availableBackends : [],
+          });
         } catch (error) {
-          setStatus({ loading: false, configured: false, fingerprint: '', encryptionAvailable: false });
+          setStatus({ loading: false, configured: false, fingerprint: '', encryptionAvailable: false, encryptionLabel: '', forceSimpleEncryption: false, backends: [] });
           setMessage(String(error?.message ?? error));
           setFailed(true);
         }
@@ -196,8 +258,16 @@ window.__ModuleLoader__.load({
         try {
           const next = await api('/api/nexus-reader/key', { method: 'POST', body: JSON.stringify({ apiKey: draft }) });
           setDraft('');
-          setStatus({ loading: false, configured: next.configured === true, fingerprint: next.fingerprint || '', encryptionAvailable: next.encryptionAvailable === true });
-          setMessage('已加密保存，不再显示原文。');
+          setStatus({
+            loading: false,
+            configured: next.configured === true,
+            fingerprint: next.fingerprint || '',
+            encryptionAvailable: next.encryptionAvailable === true,
+            encryptionLabel: next.encryptionLabel || '',
+            forceSimpleEncryption: next.forceSimpleEncryption === true,
+            backends: Array.isArray(next.availableBackends) ? next.availableBackends : [],
+          });
+          setMessage(next.encryptionLabel ? `已用「${next.encryptionLabel}」加密保存，不再显示原文。` : '已加密保存，不再显示原文。');
         } catch (error) {
           setMessage(String(error?.message ?? error));
           setFailed(true);
@@ -212,7 +282,7 @@ window.__ModuleLoader__.load({
         setFailed(false);
         try {
           await api('/api/nexus-reader/key', { method: 'DELETE' });
-          setStatus({ loading: false, configured: false, fingerprint: '', encryptionAvailable: status.encryptionAvailable });
+          setStatus(s => ({ ...s, configured: false, fingerprint: '', encryptionLabel: '' }));
           setMessage('已清除保存的 API Key。');
         } catch (error) {
           setMessage(String(error?.message ?? error));
@@ -230,8 +300,8 @@ window.__ModuleLoader__.load({
       return h('div', { style: { display: 'grid', gap: '12px', padding: '4px 0', maxWidth: '560px' } },
         h(RestartNotice),
         h('div', { style: { fontSize: '13px', fontWeight: 600 } }, 'Nexus Mods API Key'),
-        h('div', { style: { fontSize: '12px', opacity: 0.75 } }, '在下方输入个人 API Key。保存时会使用系统安全存储加密，只保存密文；保存后不再显示原文。'),
-        h('div', { style: { fontSize: '12px' } }, `状态：${statusText}${status.encryptionAvailable ? '' : '（当前环境不支持系统加密存储）'}`),
+        h('div', { style: { fontSize: '12px', opacity: 0.75 } }, '在下方输入个人 API Key。保存时会加密，只保存密文；保存后不再显示原文。'),
+        h('div', { style: { fontSize: '12px' } }, `状态：${statusText}${status.encryptionAvailable ? '' : '（当前没有可用的加密方式）'}`),
         h('input', {
           type: 'password',
           autoComplete: 'new-password',
@@ -248,6 +318,7 @@ window.__ModuleLoader__.load({
         ),
         message === '' ? null : h('div', { style: { fontSize: '12px', color: failed ? '#d33' : 'inherit', opacity: failed ? 1 : 0.8 } }, message),
         h('div', { style: { fontSize: '11px', opacity: 0.6 } }, '密钥不会写入插件代码、插件配置或工作区文件；本插件只在调用 Nexus API 时于内存中解密。'),
+        h(EncryptionForm, { status, onRefresh: refresh }),
         h(PreviewToggleForm),
       );
     }
