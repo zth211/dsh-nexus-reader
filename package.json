@@ -1,9 +1,9 @@
 {
   "name": "dsh-nexus-reader",
-  "version": "1.4.2",
+  "version": "1.4.2-1",
   "type": "module",
   "license": "MIT",
-  "description": "通过 Nexus Mods 官方 API 读取 mod 信息，支持文件列表与可选预览图；API Key 使用 Windows DPAPI 加密保存。",
+  "description": "通过 Nexus Mods 官方 API 读取 mod 信息，支持文件列表与可选预览图；API Key 加密保存，支持多平台。",
   "keywords": [
     "deepseek-harness",
     "dsh-plugin",

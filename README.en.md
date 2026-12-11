@@ -1,14 +1,14 @@
-# Nexus Mods Reader v1.4.2
+# Nexus Mods Reader v1.4.2-1
 
 [中文](README.md) | English
 
-Queries Nexus Mods mod pages through the official API, bypassing the website's Cloudflare challenge so an AI assistant in DSH can read mod names, versions, authors, descriptions, file lists, and official preview images.
+Queries Nexus Mods mod pages through the official API, unaffected by the website's Cloudflare challenge, so an AI assistant in DSH can read mod names, versions, authors, descriptions, file lists, and official preview images.
 
 > **Read-only.** The plugin only reads public mod information. It does not download mod files and is not a replacement for the Nexus Mods client or mod managers such as Vortex.
 >
 > **Restart DSH after the first install.** Refreshing the page is not enough: the API key and the **Preview** switch only work after a restart.
 >
-> This is a local DSH plugin and is not affiliated with Nexus Mods.
+> This is a third-party DSH plugin and is not affiliated with Nexus Mods.
 
 ## AI disclosure
 
@@ -24,31 +24,43 @@ The code, documentation, and tests in this project were produced with AI assista
 
 ## Installation
 
-**First install**
+**Option 1: DSH plugin page (recommended)**
 
-Pick any one of these:
+Open **Settings → Plugins → Add plugin** in DSH and enter either of these:
 
-**Option 1: DSH Plugins page**
-
-Search for `dsh-nexus-reader` on the DSH **Plugins** page, then install or enable it.
-
-**Option 2: npm**
-
-```powershell
-npm i dsh-nexus-reader
+```text
+dsh-nexus-reader
 ```
 
-**Option 3: let an AI assistant install it**
+```text
+https://github.com/zth211/dsh-nexus-reader
+```
 
-Send this line to the assistant in DSH:
+The package name installs from npm; the repository URL installs from GitHub. Click install, then restart DSH.
 
-> Install the DSH plugin at https://github.com/zth211/dsh-nexus-reader into the current profile: clone the repository to a local directory, then point plugin_manager's install_bundle at that directory and tell me when I need to restart DSH.
+**Option 2: command line**
 
-The assistant clones the repository, installs it, and reminds you to restart.
+```bash
+dsh plugin --profile desktop add dsh-nexus-reader
+```
+
+Use your own profile name for `--profile`; on desktop it is usually `desktop`. After installing, confirm the plugin is enabled on the plugins page.
+
+**Option 3: tarball when the network blocks npm**
+
+If the registry is unreachable, or you want to pin a specific snapshot, install straight from GitHub:
+
+```bash
+dsh plugin --profile desktop add https://codeload.github.com/zth211/dsh-nexus-reader/tar.gz/refs/heads/main
+```
+
+**Option 4: hand it to an AI assistant**
+
+Send the repository URL to the assistant in DSH and say "install this plugin". It reads the repository instructions and installs it for you.
 
 **Restart DSH after installing.** Without the restart the API key does not take effect and the **Preview** switch cannot be toggled.
 
-**Updating the plugin**: restart once more so the new code is loaded.
+**Updating the plugin**: click **Refresh** on the DSH plugins page to check for updates, update it in place, then restart once.
 
 ## Configure the API key
 
@@ -139,11 +151,12 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.4.2`
+- Version: `1.4.2-1`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
-```powershell
-git add .
-git commit -m "Describe this change"
-git push
-```
+### Versioning
+
+- **Numeric version** (e.g. `1.4.2`): bumped for real code changes, together with a new GitHub Release and npm version
+- **Suffixed version** (e.g. `1.4.2-1`, `1.4.2-2`): used for documentation, wording, or icon changes only, with no new release
+
+This rule applies from `1.4.2-1` onward.

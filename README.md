@@ -1,14 +1,14 @@
-# Nexus Mods 读取器 v1.4.2
+# Nexus Mods 读取器 v1.4.2-1
 
 中文 | [English](README.en.md)
 
-通过 Nexus Mods 官方 API 查询 mod 信息，绕过网页端的 Cloudflare 验证，让 DSH 中的 AI 助手直接读取 mod 的名称、版本、作者、描述、文件列表和官方预览图。
+通过 Nexus Mods 官方 API 查询 mod 信息，不受网页端 Cloudflare 验证影响，让 DSH 中的 AI 助手直接读取 mod 的名称、版本、作者、描述、文件列表和官方预览图。
 
 > **只能查询，不能下载。** 本插件只读取 mod 的公开信息，不会下载 mod 文件，也不能替代 Nexus Mods 客户端或 Vortex 等管理工具。
 >
 > **首次安装后必须重启 DSH。** 只刷新页面不够，API Key 和「预览图」开关要等重启后才生效。
 >
-> 本项目是本地 DSH 插件，不隶属于 Nexus Mods。
+> 本项目是第三方 DSH 插件，不隶属于 Nexus Mods。
 
 ## AI 声明
 
@@ -24,31 +24,43 @@
 
 ## 安装
 
-**首次安装**
+**方式一：DSH 插件页面（推荐）**
 
-任选一种方式安装：
+打开 DSH 的 **设置 → 插件 → 添加插件**，输入下面任意一项：
 
-**方式一：DSH Plugins 页面**
-
-在 DSH 的 **Plugins** 页面搜索 `dsh-nexus-reader`，点安装或启用。
-
-**方式二：npm**
-
-```powershell
-npm i dsh-nexus-reader
+```text
+dsh-nexus-reader
 ```
 
-**方式三：让 AI 助手自动安装**
+```text
+https://github.com/zth211/dsh-nexus-reader
+```
 
-把下面这句话直接发给 DSH 里的助手：
+包名走 npm，仓库地址走 GitHub。点安装，装完重启 DSH。
 
-> 帮我把 https://github.com/zth211/dsh-nexus-reader 这个 DSH 插件安装到当前 profile：克隆仓库到本地目录，然后用 plugin_manager 的 install_bundle 指向该目录，装好后告诉我需要重启 DSH。
+**方式二：命令行**
 
-助手会自己拉取仓库、完成安装，最后提示你重启。
+```bash
+dsh plugin --profile desktop add dsh-nexus-reader
+```
 
-**安装完必须重启 DSH。** 不重启的话，API Key 填了不生效，「预览图」开关也点不动。
+`--profile` 按你实际用的写，桌面端一般是 `desktop`。装完到插件页面确认它已启用。
 
-**更新插件**：更新后同样重启一次，新版本代码才会加载。
+**方式三：网络不通时用 tarball**
+
+npm 抽风、或者想固定某一次代码快照时，可以绕过 registry 直连 GitHub：
+
+```bash
+dsh plugin --profile desktop add https://codeload.github.com/zth211/dsh-nexus-reader/tar.gz/refs/heads/main
+```
+
+**方式四：交给 AI 助手**
+
+把仓库地址发给 DSH 里的助手，说「帮我装这个插件」，它会读仓库里的说明自己完成安装。
+
+**装完必须重启 DSH。** 不重启的话，API Key 填了不生效，「预览图」开关也点不动。
+
+**更新插件**：在 DSH 插件页面点「刷新」检查更新，有新版直接点更新，装完重启一次。
 
 ## 配置 API Key
 
@@ -139,11 +151,12 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.4.2`
+- 版本：`1.4.2-1`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
-```powershell
-git add .
-git commit -m "描述本次修改"
-git push
-```
+### 版本命名规则
+
+- **数字版本**（如 `1.4.2`）：有实质代码改动时递增，同时发布新的 GitHub Release 和 npm 版本
+- **带后缀**（如 `1.4.2-1`、`1.4.2-2`）：只改文档、说明、图标等非代码内容时使用，不发布新版本
+
+从 `1.4.2-1` 开始遵守这条规则。
