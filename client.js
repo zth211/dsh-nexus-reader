@@ -84,10 +84,9 @@ window.__ModuleLoader__.load({
         setMessage('');
         setFailed(false);
         try {
-          const next = await api('/api/nexus-reader/settings', { method: 'POST', body: JSON.stringify({ forceSimpleEncryption: value }) });
+          await api('/api/nexus-reader/settings', { method: 'POST', body: JSON.stringify({ forceSimpleEncryption: value }) });
           setMessage(value ? '已开启强制简单加密。之后保存的 Key 都用本机密钥加密。' : '已关闭强制简单加密，只使用系统强加密。');
           if (typeof onRefresh === 'function') await onRefresh();
-          void next;
         } catch (error) {
           setMessage(String(error?.message ?? error));
           setFailed(true);

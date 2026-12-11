@@ -1,4 +1,4 @@
-# Nexus Mods Reader v1.4.3
+# Nexus Mods Reader v1.4.4
 
 [中文](README.md) | English
 
@@ -142,7 +142,7 @@ The plugin writes to exactly one place and never scatters files elsewhere:
 - **Clearing the API key**: the **Clear key** button removes both `credential.json` and `local.key`, leaving nothing behind
 - **Uninstalling**: DSH removes the plugin code directory, but the data directory above is kept (this is normal for DSH plugins, since an uninstalled plugin cannot delete its own data). Delete `.dsh-nexus-reader` manually if you want a full cleanup
 
-The plugin never writes to your workspace, project directories, or any other system location.
+The plugin itself only writes that one directory. Preview images are stored by the DSH attachment system, not in the plugin's own data directory.
 
 ## License
 
@@ -151,13 +151,13 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.4.3`
+- Version: `1.4.4`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ### Versioning
 
 - **Major** (e.g. `2.0.0`): refactors or incompatible changes
 - **Minor** (e.g. `1.5.0`): new features
-- **Patch** (e.g. `1.4.3`): bug fixes, or wording, descriptions and styling users can see in DSH
+- **Patch** (e.g. `1.4.4`): bug fixes, or wording, descriptions and styling users can see in DSH
 
 Any change a user can see in DSH gets a version bump and a release.
