@@ -329,6 +329,14 @@ const GAME_ALIASES = new Map([
   ['ff7rebirth', 'finalfantasy7rebirth'],
   ['ff7 rebirth', 'finalfantasy7rebirth'],
   ['最终幻想7重生', 'finalfantasy7rebirth'],
+  ['skyrim se', 'skyrimspecialedition'],
+  ['skyrimse', 'skyrimspecialedition'],
+  ['skyrim special edition', 'skyrimspecialedition'],
+  ['上古卷轴5', 'skyrimspecialedition'],
+  ['上古卷轴5特别版', 'skyrimspecialedition'],
+  ['cyberpunk', 'cyberpunk2077'],
+  ['cyberpunk 2077', 'cyberpunk2077'],
+  ['赛博朋克2077', 'cyberpunk2077'],
 ])
 
 function normalizeGame(value) {
