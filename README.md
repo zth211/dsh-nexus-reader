@@ -1,4 +1,4 @@
-# Nexus Mods 读取器
+# Nexus Mods 读取器 v1.3.3
 
 中文 | [English](README.en.md)
 
@@ -24,9 +24,27 @@
 
 **首次安装**
 
-1. 在 DSH 的 **Plugins** 页面安装或启用本插件。
-2. **重启 DSH。** 不重启的话，API Key 填了不生效，「预览图」开关也点不动。
-3. 重启后按下方「配置 API Key」填写密钥。
+任选一种方式安装：
+
+**方式一：DSH Plugins 页面**
+
+在 DSH 的 **Plugins** 页面搜索 `dsh-nexus-reader`，点安装或启用。
+
+**方式二：npm**
+
+```powershell
+npm install dsh-nexus-reader
+```
+
+**方式三：让 AI 助手自动安装**
+
+把下面这句话直接发给 DSH 里的助手：
+
+> 帮我把 https://github.com/zth211/dsh-nexus-reader 这个 DSH 插件安装到当前 profile：克隆仓库到本地目录，然后用 plugin_manager 的 install_bundle 指向该目录，装好后告诉我需要重启 DSH。
+
+助手会自己拉取仓库、完成安装，最后提示你重启。
+
+**安装完必须重启 DSH。** 不重启的话，API Key 填了不生效，「预览图」开关也点不动。
 
 **更新插件**：更新后同样重启一次，新版本代码才会加载。
 
@@ -91,7 +109,7 @@ API Key 使用 Windows DPAPI（当前用户范围）加密，保存在 DSH 主�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.3.2`
+- 版本：`1.3.3`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ```powershell

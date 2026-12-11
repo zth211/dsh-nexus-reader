@@ -1,4 +1,4 @@
-# Nexus Mods Reader
+# Nexus Mods Reader v1.3.3
 
 [中文](README.md) | English
 
@@ -24,9 +24,27 @@ The code, documentation, and tests in this project were produced with AI assista
 
 **First install**
 
-1. Install or enable the plugin from the DSH **Plugins** page.
-2. **Restart DSH.** Without the restart the API key does not take effect and the **Preview** switch cannot be toggled.
-3. After the restart, configure the key as described below.
+Pick any one of these:
+
+**Option 1: DSH Plugins page**
+
+Search for `dsh-nexus-reader` on the DSH **Plugins** page, then install or enable it.
+
+**Option 2: npm**
+
+```powershell
+npm install dsh-nexus-reader
+```
+
+**Option 3: let an AI assistant install it**
+
+Send this line to the assistant in DSH:
+
+> Install the DSH plugin at https://github.com/zth211/dsh-nexus-reader into the current profile: clone the repository to a local directory, then point plugin_manager's install_bundle at that directory and tell me when I need to restart DSH.
+
+The assistant clones the repository, installs it, and reminds you to restart.
+
+**Restart DSH after installing.** Without the restart the API key does not take effect and the **Preview** switch cannot be toggled.
 
 **Updating the plugin**: restart once more so the new code is loaded.
 
@@ -91,7 +109,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.3.2`
+- Version: `1.3.3`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ```powershell
