@@ -1,4 +1,4 @@
-# Nexus Mods Reader v1.4.1
+# Nexus Mods Reader v1.4.2
 
 [中文](README.md) | English
 
@@ -19,6 +19,8 @@ The code, documentation, and tests in this project were produced with AI assista
 - DSH (DeepSeek Harness)
 - A Nexus Mods account and a personal API key
 - Runs on Windows, macOS, and Linux; encryption options are described under **Configure the API key**
+
+> **Compatibility note**: this project has only been fully tested on **Windows 11**. The macOS and Linux code paths are implemented but have not been verified on real machines, so please test them yourself before relying on them in important scenarios. Issues are welcome.
 
 ## Installation
 
@@ -105,6 +107,7 @@ Common abbreviations are normalized automatically, e.g. `ff7re` → `finalfantas
 - The official API exposes only one main image per mod, with no gallery endpoint
 - The API is rate-limited and returns HTTP 429 under heavy use
 - Encrypted storage prefers the OS strong cipher; systems without one (such as macOS and Linux) require **Force simple encryption** to be enabled before the key can be saved
+- Fully tested on Windows 11 only; macOS and Linux are untested on real machines
 - Removed, hidden, or unpublished mods return an unavailable status
 
 ## Security and privacy
@@ -136,7 +139,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.4.1`
+- Version: `1.4.2`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ```powershell

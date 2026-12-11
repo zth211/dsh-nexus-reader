@@ -1,4 +1,4 @@
-# Nexus Mods 读取器 v1.4.1
+# Nexus Mods 读取器 v1.4.2
 
 中文 | [English](README.en.md)
 
@@ -19,6 +19,8 @@
 - DSH（DeepSeek Harness）
 - Nexus Mods 账号及个人 API Key
 - Windows / macOS / Linux 均可运行；加密方式见下方「配置 API Key」
+
+> **兼容性说明**：本项目只在 **Windows 11** 上做过完整测试。macOS 和 Linux 的代码路径已实现，但没有在真机上验证过，请自行测试后再用于重要场景。遇到问题欢迎提 issue。
 
 ## 安装
 
@@ -105,6 +107,7 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 - 官方 API 只提供一张 mod 主图，没有图集接口
 - API 有速率限制，连续大量请求会返回 HTTP 429
 - 加密存储优先使用系统强加密；没有强加密的系统（如 macOS / Linux）需要手动开启「强制简单加密」才能保存 Key
+- 只在 Windows 11 上完整测试过，macOS / Linux 未经实测
 - 已删除、隐藏或未发布的 mod 会返回不可用状态
 
 ## 安全与隐私
@@ -136,7 +139,7 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.4.1`
+- 版本：`1.4.2`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ```powershell
