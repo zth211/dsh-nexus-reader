@@ -1,4 +1,4 @@
-# Nexus Mods Reader v1.5.0
+# Nexus Mods Reader v2.0.0
 
 [中文](README.md) | English
 
@@ -151,13 +151,13 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.5.0`
+- Version: `2.0.0`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ### Versioning
 
-- **Major** (e.g. `2.0.0`): refactors or incompatible changes
-- **Minor** (e.g. `1.5.0`): new features
-- **Patch** (e.g. `1.5.1`): bug fixes, or wording, descriptions and styling users can see in DSH
+- **major** (e.g. `2.0.0`): refactors or incompatible changes
+- **minor** (e.g. `2.1.0`): new features
+- **patch** (e.g. `2.0.1`): bug fixes, or wording, descriptions and styling users can see in DSH
 
 Any change a user can see in DSH gets a version bump and a release.
