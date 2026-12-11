@@ -1,4 +1,4 @@
-# Nexus Mods 读取器 v1.4.5
+# Nexus Mods 读取器 v1.5.0
 
 中文 | [English](README.en.md)
 
@@ -102,7 +102,7 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 | `includeDescription` | 是否返回完整 BBCode 描述，默认 `true` |
 | `includePreview` | 是否允许附加预览图，默认 `true`；还取决于插件设置 |
 
-常见游戏简称会自动映射，如 `ff7re` → `finalfantasy7remake`、`skyrim se` → `skyrimspecialedition`。
+游戏名由 AI 自行转换成 Nexus 域名后再查询，例如 `ff7re` → `finalfantasy7remake`、`skyrim se` → `skyrimspecialedition`。插件本身不做简称映射，传错会返回 404。
 
 ## 功能
 
@@ -151,13 +151,13 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`1.4.5`
+- 版本：`1.5.0`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ### 版本命名规则
 
 - **大版本**（如 `2.0.0`）：重构或不兼容变更
 - **中版本**（如 `1.5.0`）：新增功能
-- **小版本**（如 `1.4.5`）：修复问题，或改动用户能在 DSH 里看到的文案、描述、样式
+- **小版本**（如 `1.5.1`）：修复问题，或改动用户能在 DSH 里看到的文案、描述、样式
 
 只要用户在 DSH 里能看到变化，就要递增版本号并发布。

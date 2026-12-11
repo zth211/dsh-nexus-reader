@@ -1,4 +1,4 @@
-# Nexus Mods Reader v1.4.5
+# Nexus Mods Reader v1.5.0
 
 [中文](README.md) | English
 
@@ -102,7 +102,7 @@ Tool name: `nexus_mod`. Accepts a full URL or a game domain plus Mod ID.
 | `includeDescription` | Return the full BBCode description; default `true` |
 | `includePreview` | Allow the preview image; default `true`, and the plugin setting must also be enabled |
 
-Common abbreviations are normalized automatically, e.g. `ff7re` → `finalfantasy7remake`, `skyrim se` → `skyrimspecialedition`.
+The AI resolves the game name to a Nexus domain before querying, for example `ff7re` → `finalfantasy7remake`, `skyrim se` → `skyrimspecialedition`. The plugin does not map aliases; a wrong domain returns 404.
 
 ## Features
 
@@ -151,13 +151,13 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `1.4.5`
+- Version: `1.5.0`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ### Versioning
 
 - **Major** (e.g. `2.0.0`): refactors or incompatible changes
 - **Minor** (e.g. `1.5.0`): new features
-- **Patch** (e.g. `1.4.5`): bug fixes, or wording, descriptions and styling users can see in DSH
+- **Patch** (e.g. `1.5.1`): bug fixes, or wording, descriptions and styling users can see in DSH
 
 Any change a user can see in DSH gets a version bump and a release.

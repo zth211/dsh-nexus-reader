@@ -1,6 +1,6 @@
 {
   "name": "dsh-nexus-reader",
-  "version": "1.4.5",
+  "version": "1.5.0",
   "type": "module",
   "license": "MIT",
   "description": "通过 Nexus Mods 官方 API 读取 mod 信息，支持文件列表与可选预览图；API Key 加密保存，支持多平台。",

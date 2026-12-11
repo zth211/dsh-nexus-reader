@@ -317,32 +317,8 @@ function textBlock(text) {
   return [{ type: 'text', text }]
 }
 
-const GAME_ALIASES = new Map([
-  ['ff7re', 'finalfantasy7remake'],
-  ['ff7r', 'finalfantasy7remake'],
-  ['ff7', 'finalfantasy7remake'],
-  ['ff7remake', 'finalfantasy7remake'],
-  ['ff7 remake', 'finalfantasy7remake'],
-  ['final fantasy vii remake', 'finalfantasy7remake'],
-  ['最终幻想7重制版', 'finalfantasy7remake'],
-  ['最终幻想7', 'finalfantasy7remake'],
-  ['ff7rebirth', 'finalfantasy7rebirth'],
-  ['ff7 rebirth', 'finalfantasy7rebirth'],
-  ['最终幻想7重生', 'finalfantasy7rebirth'],
-  ['skyrim se', 'skyrimspecialedition'],
-  ['skyrimse', 'skyrimspecialedition'],
-  ['skyrim special edition', 'skyrimspecialedition'],
-  ['上古卷轴5', 'skyrimspecialedition'],
-  ['上古卷轴5特别版', 'skyrimspecialedition'],
-  ['cyberpunk', 'cyberpunk2077'],
-  ['cyberpunk 2077', 'cyberpunk2077'],
-  ['赛博朋克2077', 'cyberpunk2077'],
-])
-
 function normalizeGame(value) {
-  const raw = value.trim()
-  const key = raw.toLowerCase().replace(/\s+/g, ' ')
-  return GAME_ALIASES.get(key) ?? raw
+  return value.trim().replace(/\s+/g, ' ')
 }
 
 function parseTarget(args) {
@@ -457,7 +433,7 @@ function readBody(req) {
 
 const modTool = {
   name: 'nexus_mod',
-  description: 'Read a Nexus Mods mod page through the official Nexus API. Use this tool whenever the user asks to search, find, inspect, or test a Nexus Mods ("N网"/"Nexus") mod for any game, gives a Nexus Mods link (any URL in the form https://www.nexusmods.com/<game>/mods/<modId>), or mentions a game with a mod number/id (for example 「搜索 n 网某游戏的 mod 标号」). Always prefer this tool over web_fetch or web search for any nexusmods.com content; it bypasses the Cloudflare challenge that blocks those tools. Accepts a full mod page URL, or a game domain plus numeric modId. Map common abbreviations to Nexus game domains, for example ff7re / ff7 remake / 最终幻想7重制版 → finalfantasy7remake, ff7 rebirth → finalfantasy7rebirth, skyrim se → skyrimspecialedition, cyberpunk → cyberpunk2077. Returns the mod name, version, author, summary, BBCode description, timestamps, endorsement count, and optionally the file list. Always put the mod page link at the beginning of the response and remind the user that the comments section on the mod page may contain installation or usage tips, especially when the description is short or lacks installation instructions; do not construct a separate comments URL. The personal API key is configured by the user in the Plugins page and stored encrypted; this tool never asks for or returns the key. 当用户要求搜索或查询 N 网（Nexus Mods）上某游戏的 mod、给出 Nexus Mods 链接、或说「mod 标号/编号」时，优先使用本工具，不要用 web_fetch 或搜索。每次返回都把 mod 主页链接放在开头，并提醒用户评论区可能有安装/使用教程（尤其是描述较少或缺少安装说明时）；不要专门构造评论区链接。Preview image output follows the plugin setting "预览图" (default off); when enabled, the official main picture is attached as one preview and adds model context size and network traffic. Set includePreview=false to skip it for one call. If the mod does not exist, was removed, hidden, or is otherwise unavailable, the tool returns a short unavailable error: report that result to the user in one sentence and stop. Do not retry with other ids, do not fall back to web search or web_fetch, do not speculate about why it is missing, and do not keep reasoning about it. 如果 mod 不存在、已下架或被隐藏，工具会返回一句不可用的说明：直接用一句话把结果告诉用户即可，不要换编号重试，不要改用网页搜索或抓取，不要猜测原因，也不要继续分析。 预览图由插件设置「预览图」控制，默认关闭；开启后只附加一张官方主图，会增加模型上下文和网络流量，单次调用可设 includePreview=false 跳过。 When the result includes a preview, the final reply must include it using the Markdown image line returned in the result (the `预览图 Markdown` line) so the user sees the image in the answer text, not only in the tool card.',
+  description: 'Read a Nexus Mods mod page through the official Nexus API. Use this tool whenever the user asks to search, find, inspect, or test a Nexus Mods ("N网"/"Nexus") mod for any game, gives a Nexus Mods link (any URL in the form https://www.nexusmods.com/<game>/mods/<modId>), or mentions a game with a mod number/id (for example 「搜索 n 网某游戏的 mod 标号」). Always prefer this tool over web_fetch or web search for any nexusmods.com content; it bypasses the Cloudflare challenge that blocks those tools. Accepts a full mod page URL, or a game domain plus numeric modId. You must resolve the game name yourself to the exact Nexus game domain before calling — the plugin does not translate aliases. For example ff7re / ff7 remake / 最终幻想7重制版 → finalfantasy7remake, ff7 rebirth → finalfantasy7rebirth, skyrim se → skyrimspecialedition, cyberpunk → cyberpunk2077. If you are unsure of the domain, look the game up on Nexus Mods first; a string that is not a real domain is sent as-is and returns 404. Returns the mod name, version, author, summary, BBCode description, timestamps, endorsement count, and optionally the file list. Always put the mod page link at the beginning of the response and remind the user that the comments section on the mod page may contain installation or usage tips, especially when the description is short or lacks installation instructions; do not construct a separate comments URL. The personal API key is configured by the user in the Plugins page and stored encrypted; this tool never asks for or returns the key. 当用户要求搜索或查询 N 网（Nexus Mods）上某游戏的 mod、给出 Nexus Mods 链接、或说「mod 标号/编号」时，优先使用本工具，不要用 web_fetch 或搜索。调用前请自己把游戏名转换成 Nexus 的 game 域名，插件不做简称映射；不确定就先在 Nexus 网站上确认游戏域名，传错会返回 404。每次返回都把 mod 主页链接放在开头，并提醒用户评论区可能有安装/使用教程（尤其是描述较少或缺少安装说明时）；不要专门构造评论区链接。Preview image output follows the plugin setting "预览图" (default off); when enabled, the official main picture is attached as one preview and adds model context size and network traffic. Set includePreview=false to skip it for one call. If the mod does not exist, was removed, hidden, or is otherwise unavailable, the tool returns a short unavailable error: report that result to the user in one sentence and stop. Do not retry with other ids, do not fall back to web search or web_fetch, do not speculate about why it is missing, and do not keep reasoning about it. 如果 mod 不存在、已下架或被隐藏，工具会返回一句不可用的说明：直接用一句话把结果告诉用户即可，不要换编号重试，不要改用网页搜索或抓取，不要猜测原因，也不要继续分析。 预览图由插件设置「预览图」控制，默认关闭；开启后只附加一张官方主图，会增加模型上下文和网络流量，单次调用可设 includePreview=false 跳过。 When the result includes a preview, the final reply must include it using the Markdown image line returned in the result (the `预览图 Markdown` line) so the user sees the image in the answer text, not only in the tool card.',
   parameters: {
     type: 'object',
     properties: {
