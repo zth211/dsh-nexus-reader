@@ -104,7 +104,7 @@ window.__ModuleLoader__.load({
         h('div', { style: { fontSize: '12px', opacity: 0.75 } },
           status.loading ? '正在检测…' : (status.encryptionLabel === '' ? '尚未保存 Key' : `当前：${status.encryptionLabel}`)),
         h('div', { style: { fontSize: '11px', opacity: 0.6 } },
-          strong.length > 0 ? `可用强加密：${strong.map(b => b.label).join('、')}` : '当前系统没有可用的强加密，需开启下方开关'),
+          strong.length > 0 ? `可用系统加密：${strong.map(b => b.label).join('、')}` : '当前平台未接入系统加密，需开启下方开关'),
         h('label', { style: { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '13px', marginTop: '4px' } },
           h('input', {
             type: 'checkbox',
@@ -117,7 +117,7 @@ window.__ModuleLoader__.load({
           h('span', null,
             h('div', null, '强制简单加密'),
             h('div', { style: { fontSize: '11px', opacity: 0.7, lineHeight: 1.5 } },
-              '开启后不使用系统强加密，一律用本机密钥文件做 AES-256-GCM 加密。没有强加密的系统（如 macOS / Linux）必须开启才能保存 Key。密钥与密文在同一台机器上，能防文件被单独拷走，但挡不住能读你用户目录的人。'),
+              '开启后一律用本机密钥文件做 AES-256-GCM 加密。当前版本只接入了 Windows DPAPI，macOS 和 Linux 需要开启这个开关才能保存 Key。密钥文件和密文存放在同一台机器的用户目录下。'),
           ),
         ),
         simple.length === 0 ? null : h('div', { style: { fontSize: '11px', opacity: 0.6 } },

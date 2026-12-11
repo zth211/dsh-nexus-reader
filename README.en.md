@@ -1,4 +1,4 @@
-# Nexus Mods Reader v2.0.0
+# Nexus Mods Reader v2.0.1
 
 [中文](README.md) | English
 
@@ -75,11 +75,11 @@ Encryption:
 | Platform | Default cipher | Notes |
 |---|---|---|
 | Windows | Windows DPAPI (current user) | OS-managed key |
-| macOS / Linux | None | No OS cipher; enable **Force simple encryption** to save the key |
+| macOS / Linux | None | This version does not wire up the platform cipher; enable **Force simple encryption** to save the key |
 
-**About "Force simple encryption"**: off by default. When on, the plugin ignores the OS strong cipher and always encrypts with AES-256-GCM using a local key file. On systems without a strong cipher, such as macOS and Linux, the switch must be on before the key can be saved.
+**About "Force simple encryption"**: off by default. When on, the plugin always encrypts with AES-256-GCM using a local key file. This version wires up Windows DPAPI only, so macOS and Linux need the switch on before the key can be saved.
 
-The simple cipher keeps the key and ciphertext on the same machine: it protects the data file if it is copied away on its own, but not against anyone who can read your user directory.
+The local key file and the ciphertext live in the same user directory on the same machine.
 
 ## Usage
 
@@ -118,7 +118,7 @@ The AI resolves the game name to a Nexus domain before querying, for example `ff
 - **Read-only: it does not download mod files**, and does not read comments or image galleries
 - The official API exposes only one main image per mod, with no gallery endpoint
 - The API is rate-limited and returns HTTP 429 under heavy use
-- Encrypted storage prefers the OS strong cipher; systems without one (such as macOS and Linux) require **Force simple encryption** to be enabled before the key can be saved
+- Encryption options are described under **Configure the API key**; macOS and Linux need **Force simple encryption** enabled before the key can be saved
 - Fully tested on Windows 11 only; macOS and Linux are untested on real machines
 - Removed, hidden, or unpublished mods return an unavailable status
 
@@ -151,7 +151,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `2.0.0`
+- Version: `2.0.1`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ### Versioning
