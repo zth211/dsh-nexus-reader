@@ -386,25 +386,16 @@ function sendJson(res, status, body) {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': data.length,
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'content-type, x-nexus-reader-token',
   })
   res.end(data)
 }
 
-function authorized(req, allowedOrigin) {
+function authorized(req) {
   const provided = req.headers['x-nexus-reader-token']
-  if (typeof provided === 'string') {
-    const left = Buffer.from(provided)
-    const right = Buffer.from(routeToken)
-    if (left.length === right.length && timingSafeEqual(left, right)) return true
-  }
-  if (typeof allowedOrigin !== 'string' || allowedOrigin === '') return false
-  const origin = req.headers.origin
-  if (typeof origin === 'string' && origin === allowedOrigin) return true
-  const referer = req.headers.referer
-  return typeof referer === 'string' && referer.startsWith(`${allowedOrigin}/`)
+  if (typeof provided !== 'string') return false
+  const left = Buffer.from(provided)
+  const right = Buffer.from(routeToken)
+  return left.length === right.length && timingSafeEqual(left, right)
 }
 
 function readBody(req) {
@@ -683,7 +674,7 @@ export async function apply(ctx) {
         sendJson(res, 204, {})
         return
       }
-      if (!authorized(req, ctx.webServer.getOrigin())) {
+      if (!authorized(req)) {
         sendJson(res, 403, { error: 'forbidden' })
         return
       }
@@ -707,7 +698,7 @@ export async function apply(ctx) {
         sendJson(res, 204, {})
         return
       }
-      if (!authorized(req, ctx.webServer.getOrigin())) {
+      if (!authorized(req)) {
         sendJson(res, 403, { error: 'forbidden' })
         return
       }
@@ -756,7 +747,7 @@ export async function apply(ctx) {
         sendJson(res, 204, {})
         return
       }
-      if (!authorized(req, ctx.webServer.getOrigin())) {
+      if (!authorized(req)) {
         sendJson(res, 403, { error: 'forbidden' })
         return
       }
@@ -796,7 +787,7 @@ export async function apply(ctx) {
     table.push({
       kind: 'global',
       name: '__NEXUS_READER_CONFIG__',
-      value: { base: ctx.webServer.getOrigin(), token: routeToken },
+      value: { token: routeToken },
     })
   })
 

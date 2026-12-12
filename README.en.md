@@ -1,4 +1,4 @@
-# Nexus Mods Reader v2.0.2
+# Nexus Mods Reader v2.0.3
 
 [中文](README.md) | English
 
@@ -61,6 +61,8 @@ Send the repository URL to the assistant in DSH and say "install this plugin". I
 **Restart DSH after installing.** Without the restart the API key does not take effect and the **Preview** switch cannot be toggled.
 
 **Updating the plugin**: click **Refresh** on the DSH plugins page to check for updates, update it in place, then restart once.
+
+> After a plugin update or hot reload, refresh any open DSH page once. The auth token is regenerated when the plugin reloads, so an old page still holding the old token will be rejected.
 
 ## Configure the API key
 
@@ -151,7 +153,7 @@ This project is licensed under the [MIT License](LICENSE).
 ## Development
 
 - Repository: <https://github.com/zth211/dsh-nexus-reader>
-- Version: `2.0.2`
+- Version: `2.0.3`
 - Main files: `index.js` (host-side tool and API calls), `client.js` (settings page and tool view), `cordis.patch.yml` (plugin entry), `locale/` (page strings)
 
 ### Versioning

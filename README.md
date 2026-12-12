@@ -1,4 +1,4 @@
-# Nexus Mods 读取器 v2.0.2
+# Nexus Mods 读取器 v2.0.3
 
 中文 | [English](README.en.md)
 
@@ -61,6 +61,8 @@ dsh plugin --profile desktop add https://codeload.github.com/zth211/dsh-nexus-re
 **装完必须重启 DSH。** 不重启的话，API Key 填了不生效，「预览图」开关也点不动。
 
 **更新插件**：在 DSH 插件页面点「刷新」检查更新，有新版直接点更新，装完重启一次。
+
+> 插件更新或热重载后，已经打开的 DSH 页面需要刷新一次。鉴权 token 会在插件重新加载时更新，旧页面持有的旧 token 会被拒绝。
 
 ## 配置 API Key
 
@@ -151,7 +153,7 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`2.0.2`
+- 版本：`2.0.3`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ### 版本命名规则

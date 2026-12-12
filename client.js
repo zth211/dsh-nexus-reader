@@ -6,9 +6,8 @@ window.__ModuleLoader__.load({
 
     function config() {
       const value = globalThis.__NEXUS_READER_CONFIG__;
-      const fallback = location.protocol === 'http:' || location.protocol === 'https:' ? location.origin : '';
       return {
-        base: typeof value?.base === 'string' && value.base !== '' ? value.base : fallback,
+        base: location.origin,
         token: typeof value?.token === 'string' ? value.token : '',
       };
     }
