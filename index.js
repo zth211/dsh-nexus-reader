@@ -683,6 +683,10 @@ export async function apply(ctx) {
         sendJson(res, 204, {})
         return
       }
+      if (!authorized(req, ctx.webServer.getOrigin())) {
+        sendJson(res, 403, { error: 'forbidden' })
+        return
+      }
       if (req.method !== 'GET') {
         sendJson(res, 405, { error: 'method not allowed' })
         return
