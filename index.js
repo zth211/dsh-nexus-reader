@@ -669,6 +669,7 @@ export async function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: '/api/nexus-reader/status',
+    auth: 'anonymous',
     handler: async (req, res) => {
       if (req.method === 'OPTIONS') {
         sendJson(res, 204, {})
@@ -693,6 +694,7 @@ export async function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: '/api/nexus-reader/settings',
+    auth: 'anonymous',
     handler: async (req, res) => {
       if (req.method === 'OPTIONS') {
         sendJson(res, 204, {})
@@ -742,6 +744,7 @@ export async function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: '/api/nexus-reader/key',
+    auth: 'anonymous',
     handler: async (req, res) => {
       if (req.method === 'OPTIONS') {
         sendJson(res, 204, {})

@@ -1,4 +1,4 @@
-# Nexus Mods 读取器 v2.0.3
+# Nexus Mods 读取器 v2.1.0
 
 中文 | [English](README.en.md)
 
@@ -153,7 +153,7 @@ API Key 加密后保存在 DSH 主目录的插件数据文件中，只存密文�
 ## 开发
 
 - 仓库：<https://github.com/zth211/dsh-nexus-reader>
-- 版本：`2.0.3`
+- 版本：`2.1.0`
 - 主要文件：`index.js`（Host 端工具与 API 调用）、`client.js`（设置页与工具视图）、`cordis.patch.yml`（插件入口）、`locale/`（页面文案）
 
 ### 版本命名规则
